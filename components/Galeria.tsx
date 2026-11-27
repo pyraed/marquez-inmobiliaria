@@ -107,7 +107,7 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
             {videoUrl && (
               <button
                 onClick={() => setMostrarVideo(!mostrarVideo)}
-                className="bg-black/50 hover:bg-black/70 backdrop-blur-sm p-2 rounded-lg transition"
+                className="bg-black/50 hover:bg-black/70 backdrop-blur-sm p-2 rounded-lg transition cursor-pointer"
                 aria-label={mostrarVideo ? "Ver fotos" : "Ver video"}
               >
                 {mostrarVideo ? <FaExpand size={14} className="text-white/80" /> : <FaPlay size={14} className="text-white/80" />}
@@ -116,7 +116,7 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
             {!mostrarVideo && (
               <button
                 onClick={() => setFullscreen(true)}
-                className="bg-black/50 hover:bg-black/70 backdrop-blur-sm p-2 rounded-lg transition"
+                className="bg-black/50 hover:bg-black/70 backdrop-blur-sm p-2 rounded-lg transition cursor-pointer"
                 aria-label="Ver imagen en pantalla completa"
               >
                 <FaExpand size={14} className="text-white/80" />
@@ -129,14 +129,14 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
             <>
               <button
                 onClick={prev}
-                className="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 backdrop-blur-sm p-3 rounded-full transition min-w-[44px] min-h-[44px] flex items-center justify-center"
+                className="absolute left-3 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 backdrop-blur-sm p-3 rounded-full transition min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer hover:scale-110"
                 aria-label="Foto anterior"
               >
                 <FaChevronLeft size={14} className="text-white" />
               </button>
               <button
                 onClick={next}
-                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 backdrop-blur-sm p-3 rounded-full transition min-w-[44px] min-h-[44px] flex items-center justify-center"
+                className="absolute right-3 top-1/2 -translate-y-1/2 z-20 bg-black/50 hover:bg-black/70 backdrop-blur-sm p-3 rounded-full transition min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer hover:scale-110"
                 aria-label="Foto siguiente"
               >
                 <FaChevronRight size={14} className="text-white" />
@@ -205,7 +205,7 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
 
           <button
             onClick={() => setFullscreen(false)}
-            className="absolute top-4 right-4 text-white bg-black/50 hover:bg-black/80 p-3 rounded-full z-50 transition min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="absolute top-4 right-4 text-white bg-black/50 hover:bg-black/80 p-3 rounded-full z-50 transition min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
             aria-label="Cerrar galería"
           >
             <FaTimes size={16} />
@@ -215,14 +215,14 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
             <>
               <button
                 onClick={prev}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-white bg-black/50 hover:bg-black/80 p-4 rounded-full z-50 transition min-w-[52px] min-h-[52px] flex items-center justify-center"
+                className="absolute left-4 top-1/2 -translate-y-1/2 text-white bg-black/50 hover:bg-black/80 p-4 rounded-full z-50 transition min-w-[52px] min-h-[52px] flex items-center justify-center cursor-pointer hover:scale-110"
                 aria-label="Foto anterior"
               >
                 <FaChevronLeft size={18} />
               </button>
               <button
                 onClick={next}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-white bg-black/50 hover:bg-black/80 p-4 rounded-full z-50 transition min-w-[52px] min-h-[52px] flex items-center justify-center"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-white bg-black/50 hover:bg-black/80 p-4 rounded-full z-50 transition min-w-[52px] min-h-[52px] flex items-center justify-center cursor-pointer hover:scale-110"
                 aria-label="Foto siguiente"
               >
                 <FaChevronRight size={18} />
