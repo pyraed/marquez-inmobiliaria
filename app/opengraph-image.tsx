@@ -43,7 +43,7 @@ export default async function Image() {
           >
             M
           </div>
-          <div style={{ fontSize: "48px", fontWeight: 700, color: "white" }}>
+          <div style={{ fontSize: "48px", fontWeight: 700, color: "white", display: "flex" }}>
             Mar<span style={{ color: "#f97316" }}>Quez</span>
           </div>
         </div>
