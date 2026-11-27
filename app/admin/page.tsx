@@ -7,6 +7,7 @@ import { createClient } from "../../lib/supabase-browser";
 import {
   FaPlus, FaEdit, FaTrash, FaSignOutAlt, FaTimes,
   FaSave, FaUpload, FaImage, FaChevronDown, FaChevronUp,
+  FaGripVertical, FaHome, FaPause, FaBookmark, FaCheck, FaKey,
 } from "react-icons/fa";
 import {
   Propiedad, PropiedadForm,
@@ -35,8 +36,11 @@ const FORM_VACIO: PropiedadForm = {
   frente: "",
   fondo: "",
   unidades: "",
+  video_url: "",
   destacada: false,
   estado: "publicada",
+  latitud: "",
+  longitud: "",
   seo_titulo: "",
   seo_descripcion: "",
 };
@@ -112,8 +116,11 @@ export default function AdminPage() {
       frente: prop.frente?.toString() ?? "",
       fondo: prop.fondo?.toString() ?? "",
       unidades: prop.unidades?.toString() ?? "",
+      video_url: prop.video_url ?? "",
       destacada: prop.destacada,
       estado: prop.estado,
+      latitud: prop.latitud?.toString() ?? "",
+      longitud: prop.longitud?.toString() ?? "",
       seo_titulo: prop.seo_titulo ?? "",
       seo_descripcion: prop.seo_descripcion ?? "",
     });
@@ -226,8 +233,11 @@ export default function AdminPage() {
       frente: parseNumericField(form.frente),
       fondo: parseNumericField(form.fondo),
       unidades: parseNumericField(form.unidades),
+      video_url: form.video_url.trim() || null,
       destacada: form.destacada,
       estado: form.estado,
+      latitud: parseNumericField(form.latitud),
+      longitud: parseNumericField(form.longitud),
       seo_titulo: form.seo_titulo.trim() || null,
       seo_descripcion: form.seo_descripcion.trim() || null,
     };
@@ -351,6 +361,39 @@ export default function AdminPage() {
             {mensaje.texto}
           </div>
         )}
+
+        {/* DASHBOARD MÉTRICAS */}
+        {!loading && propiedades.length > 0 && (() => {
+          const conteos = {
+            publicada: propiedades.filter((p) => p.estado === "publicada").length,
+            pausada: propiedades.filter((p) => p.estado === "pausada").length,
+            reservada: propiedades.filter((p) => p.estado === "reservada").length,
+            vendida: propiedades.filter((p) => p.estado === "vendida").length,
+            alquilada: propiedades.filter((p) => p.estado === "alquilada").length,
+          };
+          const metricas = [
+            { label: "Publicadas", valor: conteos.publicada, icon: <FaHome size={16} />, color: "text-green-400 bg-green-500/20" },
+            { label: "Pausadas", valor: conteos.pausada, icon: <FaPause size={16} />, color: "text-white/50 bg-white/10" },
+            { label: "Reservadas", valor: conteos.reservada, icon: <FaBookmark size={16} />, color: "text-yellow-400 bg-yellow-500/20" },
+            { label: "Vendidas", valor: conteos.vendida, icon: <FaCheck size={16} />, color: "text-red-400 bg-red-500/20" },
+            { label: "Alquiladas", valor: conteos.alquilada, icon: <FaKey size={16} />, color: "text-blue-400 bg-blue-500/20" },
+          ];
+          return (
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
+              {metricas.map((m) => (
+                <div key={m.label} className="bg-[#102A4C] rounded-xl border border-white/10 p-4 flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${m.color}`}>
+                    {m.icon}
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold">{m.valor}</p>
+                    <p className="text-white/50 text-xs">{m.label}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })()}
 
         <div className="flex justify-between items-center mb-8">
           <div>
@@ -752,7 +795,27 @@ export default function AdminPage() {
                   <>
                     <div className="mt-3 grid grid-cols-4 gap-2">
                       {fotosPreview.map((url, i) => (
-                        <div key={i} className="relative group">
+                        <div
+                          key={url}
+                          draggable
+                          onDragStart={(e) => { e.dataTransfer.setData("text/plain", String(i)); e.currentTarget.classList.add("opacity-50"); }}
+                          onDragEnd={(e) => { e.currentTarget.classList.remove("opacity-50"); }}
+                          onDragOver={(e) => e.preventDefault()}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            const from = Number(e.dataTransfer.getData("text/plain"));
+                            if (from === i) return;
+                            const nuevas = [...fotosPreview];
+                            const [moved] = nuevas.splice(from, 1);
+                            nuevas.splice(i, 0, moved);
+                            setFotosPreview(nuevas);
+                            setForm((prev) => ({ ...prev, imagenes: nuevas }));
+                          }}
+                          className="relative group cursor-grab active:cursor-grabbing"
+                        >
+                          <div className="absolute top-1 left-1 bg-black/60 text-white/70 rounded p-0.5 opacity-0 group-hover:opacity-100 transition z-10">
+                            <FaGripVertical size={10} />
+                          </div>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={url} alt={`foto-${i}`} className="w-full h-20 object-cover rounded-lg" />
                           <button
@@ -770,10 +833,46 @@ export default function AdminPage() {
                       ))}
                     </div>
                     <p className="text-white/30 text-xs mt-2">
-                      {fotosPreview.length} foto(s) · La primera es la imagen principal · Pasá el mouse sobre una foto para eliminarla
+                      {fotosPreview.length} foto(s) · Arrastrá para reordenar · La primera es la imagen principal
                     </p>
                   </>
                 )}
+              </div>
+
+              {/* VIDEO / TOUR VIRTUAL */}
+              <div>
+                <label className="text-sm text-white/60 mb-1 block">Video / Tour virtual (URL de YouTube)</label>
+                <input
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  value={form.video_url}
+                  onChange={(e) => setForm({ ...form, video_url: e.target.value })}
+                  className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none focus:border-orange-500 transition placeholder:text-white/30"
+                />
+              </div>
+
+              {/* UBICACIÓN EN MAPA */}
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm text-white/60 mb-1 block">Latitud</label>
+                  <input
+                    type="text"
+                    placeholder="-38.0325"
+                    value={form.latitud}
+                    onChange={(e) => setForm({ ...form, latitud: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none focus:border-orange-500 transition placeholder:text-white/30"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm text-white/60 mb-1 block">Longitud</label>
+                  <input
+                    type="text"
+                    placeholder="-60.0781"
+                    value={form.longitud}
+                    onChange={(e) => setForm({ ...form, longitud: e.target.value })}
+                    className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none focus:border-orange-500 transition placeholder:text-white/30"
+                  />
+                </div>
               </div>
 
               {/* SEO COLAPSABLE */}

@@ -42,20 +42,11 @@ export const metadata: Metadata = {
     siteName: NOMBRE_INMOBILIARIA,
     title: NOMBRE_INMOBILIARIA,
     description: SEO_DESCRIPTION_DEFAULT,
-    images: [
-      {
-        url: "/og-default.svg",
-        width: 1200,
-        height: 630,
-        alt: NOMBRE_INMOBILIARIA,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: NOMBRE_INMOBILIARIA,
     description: SEO_DESCRIPTION_DEFAULT,
-    images: ["/og-default.svg"],
   },
   robots: {
     index: true,

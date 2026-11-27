@@ -1,17 +1,21 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-import { FaChevronLeft, FaChevronRight, FaTimes, FaExpand } from "react-icons/fa";
+import { FaChevronLeft, FaChevronRight, FaTimes, FaExpand, FaPlay } from "react-icons/fa";
 
 interface Props {
   imagenes: string[];
   titulo?: string;
+  videoUrl?: string | null;
 }
 
-export default function Galeria({ imagenes, titulo = "Propiedad" }: Props) {
+export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Props) {
   const [index, setIndex] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
+  const [mostrarVideo, setMostrarVideo] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
 
   const prev = useCallback(() => {
     setIndex((i) => (i === 0 ? imagenes.length - 1 : i - 1));
@@ -21,7 +25,23 @@ export default function Galeria({ imagenes, titulo = "Propiedad" }: Props) {
     setIndex((i) => (i === imagenes.length - 1 ? 0 : i + 1));
   }, [imagenes.length]);
 
-  // Navegación con teclado
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  }, []);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    const deltaY = e.changedTouches[0].clientY - touchStartY.current;
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      if (deltaX < 0) next();
+      else prev();
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+  }, [next, prev]);
+
   useEffect(() => {
     if (!fullscreen) return;
     const handler = (e: KeyboardEvent) => {
@@ -33,7 +53,6 @@ export default function Galeria({ imagenes, titulo = "Propiedad" }: Props) {
     return () => window.removeEventListener("keydown", handler);
   }, [fullscreen, prev, next]);
 
-  // Bloquea scroll cuando está en fullscreen
   useEffect(() => {
     document.body.style.overflow = fullscreen ? "hidden" : "";
     return () => { document.body.style.overflow = ""; };
@@ -48,38 +67,65 @@ export default function Galeria({ imagenes, titulo = "Propiedad" }: Props) {
       {/* GALERÍA PRINCIPAL */}
       <div className="grid gap-3">
 
-        {/* IMAGEN PRINCIPAL */}
-        <div className="relative w-full h-[320px] sm:h-[420px] rounded-2xl overflow-hidden bg-[#081629]">
-          {/* Fondo desenfocado */}
-          <Image
-            src={imagenes[index]}
-            alt=""
-            fill
-            className="object-cover blur-xl scale-125 opacity-25 pointer-events-none"
-            aria-hidden="true"
-          />
-          {/* Imagen principal */}
-          <Image
-            src={imagenes[index]}
-            alt={`${titulo} — foto ${index + 1} de ${imagenes.length}`}
-            fill
-            className="object-contain cursor-pointer z-10"
-            onClick={() => setFullscreen(true)}
-            sizes="(max-width: 768px) 100vw, 800px"
-            priority
-          />
+        {/* IMAGEN PRINCIPAL o VIDEO */}
+        <div
+          className="relative w-full h-[320px] sm:h-[420px] rounded-2xl overflow-hidden bg-[#081629]"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
+          {mostrarVideo && videoUrl ? (
+            <iframe
+              src={videoUrl.replace("watch?v=", "embed/").replace("youtu.be/", "youtube.com/embed/")}
+              className="absolute inset-0 w-full h-full z-10"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              title="Video de la propiedad"
+            />
+          ) : (
+            <>
+              <Image
+                src={imagenes[index]}
+                alt=""
+                fill
+                className="object-cover blur-xl scale-125 opacity-25 pointer-events-none"
+                aria-hidden="true"
+              />
+              <Image
+                src={imagenes[index]}
+                alt={`${titulo} — foto ${index + 1} de ${imagenes.length}`}
+                fill
+                className="object-contain cursor-pointer z-10"
+                onClick={() => setFullscreen(true)}
+                sizes="(max-width: 768px) 100vw, 800px"
+                priority
+              />
+            </>
+          )}
 
-          {/* Botón expandir */}
-          <button
-            onClick={() => setFullscreen(true)}
-            className="absolute top-3 right-3 z-20 bg-black/50 hover:bg-black/70 backdrop-blur-sm p-2 rounded-lg transition"
-            aria-label="Ver imagen en pantalla completa"
-          >
-            <FaExpand size={14} className="text-white/80" />
-          </button>
+          {/* Botones superiores */}
+          <div className="absolute top-3 right-3 z-20 flex gap-2">
+            {videoUrl && (
+              <button
+                onClick={() => setMostrarVideo(!mostrarVideo)}
+                className="bg-black/50 hover:bg-black/70 backdrop-blur-sm p-2 rounded-lg transition"
+                aria-label={mostrarVideo ? "Ver fotos" : "Ver video"}
+              >
+                {mostrarVideo ? <FaExpand size={14} className="text-white/80" /> : <FaPlay size={14} className="text-white/80" />}
+              </button>
+            )}
+            {!mostrarVideo && (
+              <button
+                onClick={() => setFullscreen(true)}
+                className="bg-black/50 hover:bg-black/70 backdrop-blur-sm p-2 rounded-lg transition"
+                aria-label="Ver imagen en pantalla completa"
+              >
+                <FaExpand size={14} className="text-white/80" />
+              </button>
+            )}
+          </div>
 
           {/* Navegación */}
-          {imagenes.length > 1 && (
+          {imagenes.length > 1 && !mostrarVideo && (
             <>
               <button
                 onClick={prev}
@@ -99,9 +145,11 @@ export default function Galeria({ imagenes, titulo = "Propiedad" }: Props) {
           )}
 
           {/* Contador */}
-          <div className="absolute bottom-3 right-3 z-20 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-white/80">
-            {index + 1} / {imagenes.length}
-          </div>
+          {!mostrarVideo && (
+            <div className="absolute bottom-3 right-3 z-20 bg-black/60 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-white/80">
+              {index + 1} / {imagenes.length}
+            </div>
+          )}
         </div>
 
         {/* THUMBNAILS */}
@@ -144,6 +192,8 @@ export default function Galeria({ imagenes, titulo = "Propiedad" }: Props) {
           role="dialog"
           aria-modal="true"
           aria-label="Galería de imágenes"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
           <Image
             src={imagenes[index]}

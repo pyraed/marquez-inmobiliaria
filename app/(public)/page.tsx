@@ -16,13 +16,26 @@ export const revalidate = 60;
 export default async function Home() {
   const supabase = createPublicClient();
 
-  const { data: destacadasData } = await supabase
-    .from("propiedades")
-    .select("id, slug, titulo, operacion, tipo, precio_display, ubicacion, localidad, imagenes, dormitorios, banos, superficie_m2, ambientes")
-    .eq("estado", "publicada")
-    .eq("destacada", true)
-    .order("created_at", { ascending: false })
-    .limit(3);
+  const selectCols = "id, slug, titulo, operacion, tipo, precio_display, ubicacion, localidad, imagenes, dormitorios, banos, superficie_m2, ambientes";
+
+  const [
+    { data: destacadasData },
+    { data: vendidasData, count: totalVendidas },
+  ] = await Promise.all([
+    supabase
+      .from("propiedades")
+      .select(selectCols)
+      .eq("estado", "publicada")
+      .eq("destacada", true)
+      .order("created_at", { ascending: false })
+      .limit(3),
+    supabase
+      .from("propiedades")
+      .select(selectCols, { count: "exact" })
+      .in("estado", ["vendida", "alquilada"])
+      .order("updated_at", { ascending: false })
+      .limit(3),
+  ]);
 
   let propiedades: PropiedadCardType[] = [];
   if (destacadasData && destacadasData.length > 0) {
@@ -30,12 +43,15 @@ export default async function Home() {
   } else {
     const { data: recientes } = await supabase
       .from("propiedades")
-      .select("id, slug, titulo, operacion, tipo, precio_display, ubicacion, localidad, imagenes, dormitorios, banos, superficie_m2, ambientes")
+      .select(selectCols)
       .eq("estado", "publicada")
       .order("created_at", { ascending: false })
       .limit(3);
     propiedades = (recientes as unknown as PropiedadCardType[]) || [];
   }
+
+  const vendidas = (vendidasData as unknown as (PropiedadCardType & { estado?: string })[]) || [];
+  const cantidadVendidas = totalVendidas ?? 0;
 
   return (
     <main className="bg-[#0B1F3A] text-white pt-20">
@@ -225,6 +241,66 @@ export default async function Home() {
           </ScrollReveal>
         </div>
       </section>
+
+      {/* ════════ SOCIAL PROOF — VENDIDAS ════════ */}
+      {cantidadVendidas > 0 && (
+        <section className="px-6 py-16 bg-[#0B1F3A]">
+          <div className="max-w-6xl mx-auto">
+            <ScrollReveal>
+              <div className="text-center mb-10">
+                <span className="text-orange-400 text-xs font-semibold tracking-widest uppercase mb-3 block">
+                  Resultados que hablan
+                </span>
+                <h2 className="text-3xl font-bold mb-2">
+                  {cantidadVendidas}+ propiedad{cantidadVendidas !== 1 ? "es" : ""} operada{cantidadVendidas !== 1 ? "s" : ""}
+                </h2>
+                <p className="text-white/50 max-w-lg mx-auto">
+                  Propiedades que ya encontraron nuevo dueño o inquilino gracias a nuestro trabajo
+                </p>
+              </div>
+            </ScrollReveal>
+
+            <div className="grid md:grid-cols-3 gap-6">
+              {vendidas.map((prop, i) => (
+                <ScrollReveal key={prop.id} className={`reveal-delay-${i + 1}`}>
+                  <div className="relative bg-[#102A4C] rounded-2xl overflow-hidden border border-white/10">
+                    <div className="relative w-full h-48 overflow-hidden">
+                      {prop.imagenes?.[0] ? (
+                        <Image
+                          src={prop.imagenes[0]}
+                          alt={prop.titulo}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover grayscale-[30%] opacity-80"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-white/5 flex items-center justify-center text-white/20 text-3xl">⌂</div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                      <div className="absolute top-3 left-3">
+                        <span className={`text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-wide ${
+                          prop.estado === "alquilada"
+                            ? "bg-blue-500 text-white"
+                            : "bg-red-500 text-white"
+                        }`}>
+                          {prop.estado === "alquilada" ? "Alquilada" : "Vendida"}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <h3 className="font-semibold text-sm line-clamp-1">{prop.titulo}</h3>
+                      <p className="text-white/40 text-xs mt-1 flex items-center gap-1">
+                        <FaMapMarkerAlt size={9} />
+                        {prop.localidad}
+                      </p>
+                    </div>
+                  </div>
+                </ScrollReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ════════ SOBRE MATÍAS ════════ */}
       <section className="bg-[#0B1F3A] py-20 px-6">

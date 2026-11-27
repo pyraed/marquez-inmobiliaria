@@ -24,6 +24,7 @@ export type Propiedad = {
   unidades: number | null;
   destacada: boolean;
   estado: "publicada" | "pausada" | "reservada" | "vendida" | "alquilada";
+  video_url: string | null;
   latitud: number | null;
   longitud: number | null;
   seo_titulo: string | null;
@@ -68,8 +69,11 @@ export type PropiedadForm = {
   frente: string;   // string en el form, se convierte a number al guardar
   fondo: string;    // string en el form
   unidades: string; // string en el form
+  video_url: string;
   destacada: boolean;
   estado: "publicada" | "pausada" | "reservada" | "vendida" | "alquilada";
+  latitud: string;
+  longitud: string;
   seo_titulo: string;
   seo_descripcion: string;
 };

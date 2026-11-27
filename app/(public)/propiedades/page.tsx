@@ -13,14 +13,22 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+const POR_PAGINA = 12;
+
 interface SearchParams {
   operacion?: string;
   tipo?: string;
   localidad?: string;
   precioMin?: string;
   precioMax?: string;
+  moneda?: string;
+  dormitorios?: string;
+  banos?: string;
+  superficieMin?: string;
+  superficieMax?: string;
   orden?: string;
   q?: string;
+  pagina?: string;
 }
 
 interface Props {
@@ -30,15 +38,40 @@ interface Props {
 export default async function PropiedadesPage({ searchParams }: Props) {
   const params = await searchParams;
   const supabase = createPublicClient();
+  const pagina = Math.max(1, parseInt(params.pagina || "1", 10) || 1);
 
   let query = supabase
     .from("propiedades")
-    .select("id, slug, titulo, operacion, tipo, precio_display, precio_valor, ubicacion, localidad, imagenes, dormitorios, banos, superficie_m2, ambientes")
+    .select("id, slug, titulo, operacion, tipo, precio_display, precio_valor, moneda, ubicacion, localidad, imagenes, dormitorios, banos, superficie_m2, ambientes", { count: "exact" })
     .in("estado", ["publicada", "reservada"]);
 
   if (params.operacion) query = query.eq("operacion", params.operacion);
   if (params.tipo) query = query.eq("tipo", params.tipo);
   if (params.localidad) query = query.eq("localidad", params.localidad);
+  if (params.moneda) query = query.eq("moneda", params.moneda);
+
+  if (params.dormitorios) {
+    const dorm = Number(params.dormitorios);
+    if (!isNaN(dorm)) {
+      if (dorm >= 4) {
+        query = query.gte("dormitorios", 4);
+      } else {
+        query = query.eq("dormitorios", dorm);
+      }
+    }
+  }
+
+  if (params.banos) {
+    const ban = Number(params.banos);
+    if (!isNaN(ban)) {
+      if (ban >= 3) {
+        query = query.gte("banos", 3);
+      } else {
+        query = query.eq("banos", ban);
+      }
+    }
+  }
+
   if (params.precioMin) {
     const min = Number(params.precioMin);
     if (!isNaN(min)) query = query.gte("precio_valor", min);
@@ -47,6 +80,15 @@ export default async function PropiedadesPage({ searchParams }: Props) {
     const max = Number(params.precioMax);
     if (!isNaN(max)) query = query.lte("precio_valor", max);
   }
+  if (params.superficieMin) {
+    const min = Number(params.superficieMin);
+    if (!isNaN(min)) query = query.gte("superficie_m2", min);
+  }
+  if (params.superficieMax) {
+    const max = Number(params.superficieMax);
+    if (!isNaN(max)) query = query.lte("superficie_m2", max);
+  }
+
   if (params.q) {
     query = query.or(`titulo.ilike.%${params.q}%,ubicacion.ilike.%${params.q}%,localidad.ilike.%${params.q}%`);
   }
@@ -58,6 +100,10 @@ export default async function PropiedadesPage({ searchParams }: Props) {
     query = query.order("created_at", { ascending: false });
   }
 
+  const from = (pagina - 1) * POR_PAGINA;
+  const to = from + POR_PAGINA - 1;
+  query = query.range(from, to);
+
   const [propiedadesResult, localidadesResult] = await Promise.all([
     query,
     supabase
@@ -68,6 +114,8 @@ export default async function PropiedadesPage({ searchParams }: Props) {
   ]);
 
   const propiedades = (propiedadesResult.data as unknown as PropiedadCardType[]) || [];
+  const total = propiedadesResult.count ?? 0;
+  const totalPaginas = Math.ceil(total / POR_PAGINA);
   const localidades = [
     ...new Set(
       (localidadesResult.data || [])
@@ -89,14 +137,19 @@ export default async function PropiedadesPage({ searchParams }: Props) {
 
         <div className="mb-8">
           <Suspense>
-            <FiltrosPropiedades localidades={localidades} total={propiedades.length} />
+            <FiltrosPropiedades
+              localidades={localidades}
+              total={total}
+              pagina={pagina}
+              totalPaginas={totalPaginas}
+            />
           </Suspense>
         </div>
 
         {propiedades.length > 0 ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {propiedades.map((prop, i) => (
-              <PropiedadCard key={prop.id} propiedad={prop} prioridad={i < 3} />
+              <PropiedadCard key={prop.id} propiedad={prop} prioridad={i < 3 && pagina === 1} />
             ))}
           </div>
         ) : (
@@ -116,6 +169,15 @@ export default async function PropiedadesPage({ searchParams }: Props) {
             >
               Consultar disponibilidad
             </a>
+          </div>
+        )}
+
+        {/* PAGINACIÓN INFERIOR */}
+        {totalPaginas > 1 && (
+          <div className="flex justify-center mt-10">
+            <p className="text-white/40 text-sm">
+              Página {pagina} de {totalPaginas}
+            </p>
           </div>
         )}
       </div>

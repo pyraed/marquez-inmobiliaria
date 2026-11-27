@@ -192,7 +192,7 @@ export default async function PropiedadDetallePage({ params }: Props) {
             {/* COLUMNA IZQUIERDA */}
             <div className="min-w-0">
 
-              <Galeria imagenes={propiedad.imagenes} titulo={propiedad.titulo} />
+              <Galeria imagenes={propiedad.imagenes} titulo={propiedad.titulo} videoUrl={propiedad.video_url} />
 
               <div className="mt-8">
                 <div className="flex flex-wrap gap-2 items-center mb-4">
