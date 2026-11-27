@@ -18,24 +18,13 @@ export default async function Home() {
 
   const selectCols = "id, slug, titulo, operacion, tipo, precio_display, ubicacion, localidad, imagenes, dormitorios, banos, superficie_m2, ambientes";
 
-  const [
-    { data: destacadasData },
-    { data: vendidasData, count: totalVendidas },
-  ] = await Promise.all([
-    supabase
-      .from("propiedades")
-      .select(selectCols)
-      .eq("estado", "publicada")
-      .eq("destacada", true)
-      .order("created_at", { ascending: false })
-      .limit(3),
-    supabase
-      .from("propiedades")
-      .select(selectCols, { count: "exact" })
-      .in("estado", ["vendida", "alquilada"])
-      .order("updated_at", { ascending: false })
-      .limit(3),
-  ]);
+  const { data: destacadasData } = await supabase
+    .from("propiedades")
+    .select(selectCols)
+    .eq("estado", "publicada")
+    .eq("destacada", true)
+    .order("created_at", { ascending: false })
+    .limit(3);
 
   let propiedades: PropiedadCardType[] = [];
   if (destacadasData && destacadasData.length > 0) {
@@ -49,9 +38,6 @@ export default async function Home() {
       .limit(3);
     propiedades = (recientes as unknown as PropiedadCardType[]) || [];
   }
-
-  const vendidas = (vendidasData as unknown as (PropiedadCardType & { estado?: string })[]) || [];
-  const cantidadVendidas = totalVendidas ?? 0;
 
   return (
     <main className="bg-[#0B1F3A] text-white pt-20">
@@ -241,66 +227,6 @@ export default async function Home() {
           </ScrollReveal>
         </div>
       </section>
-
-      {/* ════════ SOCIAL PROOF — VENDIDAS ════════ */}
-      {cantidadVendidas > 0 && (
-        <section className="px-6 py-16 bg-[#0B1F3A]">
-          <div className="max-w-4xl mx-auto">
-            <ScrollReveal>
-              <div className="bg-[#102A4C] rounded-2xl border border-white/10 p-8 md:p-10">
-                <div className="text-center mb-8">
-                  <span className="text-orange-400 text-xs font-semibold tracking-widest uppercase mb-2 block">
-                    Resultados que hablan
-                  </span>
-                  <h2 className="text-3xl md:text-4xl font-bold">
-                    {cantidadVendidas}+ propiedad{cantidadVendidas !== 1 ? "es" : ""} operada{cantidadVendidas !== 1 ? "s" : ""}
-                  </h2>
-                  <p className="text-white/50 text-sm mt-2">
-                    Ya encontraron nuevo dueño o inquilino gracias a nuestro trabajo
-                  </p>
-                </div>
-
-                <div className={`grid gap-4 ${vendidas.length === 1 ? "max-w-sm mx-auto" : vendidas.length === 2 ? "grid-cols-2 max-w-2xl mx-auto" : "grid-cols-2 md:grid-cols-3"}`}>
-                  {vendidas.map((prop) => (
-                    <div key={prop.id} className="relative rounded-xl overflow-hidden group">
-                      <div className="relative w-full h-40 overflow-hidden">
-                        {prop.imagenes?.[0] ? (
-                          <Image
-                            src={prop.imagenes[0]}
-                            alt={prop.titulo}
-                            fill
-                            sizes="(max-width: 768px) 50vw, 33vw"
-                            className="object-cover grayscale opacity-70 group-hover:opacity-90 group-hover:grayscale-[50%] transition-all duration-300"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-white/5 flex items-center justify-center text-white/20 text-3xl">⌂</div>
-                        )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
-                        <div className="absolute top-2.5 left-2.5">
-                          <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wide ${
-                            prop.estado === "alquilada"
-                              ? "bg-blue-500 text-white"
-                              : "bg-red-500 text-white"
-                          }`}>
-                            {prop.estado === "alquilada" ? "Alquilada" : "Vendida"}
-                          </span>
-                        </div>
-                        <div className="absolute bottom-2.5 left-2.5 right-2.5">
-                          <h3 className="font-semibold text-xs line-clamp-1 text-white drop-shadow">{prop.titulo}</h3>
-                          <p className="text-white/60 text-[10px] mt-0.5 flex items-center gap-1">
-                            <FaMapMarkerAlt size={8} />
-                            {prop.localidad}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </ScrollReveal>
-          </div>
-        </section>
-      )}
 
       {/* ════════ SOBRE MATÍAS ════════ */}
       <section className="bg-[#0B1F3A] py-20 px-6">

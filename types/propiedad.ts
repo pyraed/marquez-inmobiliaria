@@ -45,6 +45,7 @@ export type PropiedadCard = Pick<
   | "ubicacion"
   | "localidad"
   | "imagenes"
+  | "estado"
 >;
 
 // Tipo para el formulario del admin (sin id, slug, created_at, updated_at)

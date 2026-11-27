@@ -42,8 +42,8 @@ export default async function PropiedadesPage({ searchParams }: Props) {
 
   let query = supabase
     .from("propiedades")
-    .select("id, slug, titulo, operacion, tipo, precio_display, precio_valor, moneda, ubicacion, localidad, imagenes, dormitorios, banos, superficie_m2, ambientes", { count: "exact" })
-    .in("estado", ["publicada", "reservada"]);
+    .select("id, slug, titulo, operacion, tipo, precio_display, precio_valor, moneda, ubicacion, localidad, imagenes, dormitorios, banos, superficie_m2, ambientes, estado", { count: "exact" })
+    .in("estado", ["publicada", "reservada", "vendida", "alquilada"]);
 
   if (params.operacion) query = query.eq("operacion", params.operacion);
   if (params.tipo) query = query.eq("tipo", params.tipo);
@@ -109,7 +109,7 @@ export default async function PropiedadesPage({ searchParams }: Props) {
     supabase
       .from("propiedades")
       .select("localidad")
-      .in("estado", ["publicada", "reservada"])
+      .in("estado", ["publicada", "reservada", "vendida", "alquilada"])
       .order("localidad"),
   ]);
 

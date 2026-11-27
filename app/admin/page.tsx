@@ -63,6 +63,7 @@ export default function AdminPage() {
   const [subiendoFotos, setSubiendoFotos] = useState(false);
   const [fotosPreview, setFotosPreview] = useState<string[]>([]);
   const [seoAbierto, setSeoAbierto] = useState(false);
+  const [filtroEstado, setFiltroEstado] = useState<string | null>(null);
 
   const cargarPropiedades = async () => {
     setLoading(true);
@@ -372,24 +373,32 @@ export default function AdminPage() {
             alquilada: propiedades.filter((p) => p.estado === "alquilada").length,
           };
           const metricas = [
-            { label: "Publicadas", valor: conteos.publicada, icon: <FaHome size={16} />, color: "text-green-400 bg-green-500/20" },
-            { label: "Pausadas", valor: conteos.pausada, icon: <FaPause size={16} />, color: "text-white/50 bg-white/10" },
-            { label: "Reservadas", valor: conteos.reservada, icon: <FaBookmark size={16} />, color: "text-yellow-400 bg-yellow-500/20" },
-            { label: "Vendidas", valor: conteos.vendida, icon: <FaCheck size={16} />, color: "text-red-400 bg-red-500/20" },
-            { label: "Alquiladas", valor: conteos.alquilada, icon: <FaKey size={16} />, color: "text-blue-400 bg-blue-500/20" },
+            { label: "Publicadas", estado: "publicada", valor: conteos.publicada, icon: <FaHome size={16} />, color: "text-green-400 bg-green-500/20", activeRing: "ring-green-500/50" },
+            { label: "Pausadas", estado: "pausada", valor: conteos.pausada, icon: <FaPause size={16} />, color: "text-white/50 bg-white/10", activeRing: "ring-white/30" },
+            { label: "Reservadas", estado: "reservada", valor: conteos.reservada, icon: <FaBookmark size={16} />, color: "text-yellow-400 bg-yellow-500/20", activeRing: "ring-yellow-500/50" },
+            { label: "Vendidas", estado: "vendida", valor: conteos.vendida, icon: <FaCheck size={16} />, color: "text-red-400 bg-red-500/20", activeRing: "ring-red-500/50" },
+            { label: "Alquiladas", estado: "alquilada", valor: conteos.alquilada, icon: <FaKey size={16} />, color: "text-blue-400 bg-blue-500/20", activeRing: "ring-blue-500/50" },
           ];
           return (
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
               {metricas.map((m) => (
-                <div key={m.label} className="bg-[#102A4C] rounded-xl border border-white/10 p-4 flex items-center gap-3">
+                <button
+                  key={m.label}
+                  onClick={() => setFiltroEstado(filtroEstado === m.estado ? null : m.estado)}
+                  className={`bg-[#102A4C] rounded-xl border p-4 flex items-center gap-3 cursor-pointer transition-all duration-200 hover:bg-[#132f52] ${
+                    filtroEstado === m.estado
+                      ? `border-transparent ring-2 ${m.activeRing} scale-[1.02]`
+                      : "border-white/10 hover:border-white/20"
+                  }`}
+                >
                   <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${m.color}`}>
                     {m.icon}
                   </div>
-                  <div>
+                  <div className="text-left">
                     <p className="text-2xl font-bold">{m.valor}</p>
                     <p className="text-white/50 text-xs">{m.label}</p>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           );
@@ -398,7 +407,20 @@ export default function AdminPage() {
         <div className="flex justify-between items-center mb-8">
           <div>
             <h2 className="text-2xl font-bold">Propiedades</h2>
-            <p className="text-white/50 text-sm mt-1">{propiedades.length} propiedades cargadas</p>
+            <p className="text-white/50 text-sm mt-1">
+              {filtroEstado
+                ? `${propiedades.filter((p) => p.estado === filtroEstado).length} ${etiquetaEstado(filtroEstado).toLowerCase()}s de ${propiedades.length}`
+                : `${propiedades.length} propiedades cargadas`}
+            </p>
+            {filtroEstado && (
+              <button
+                onClick={() => setFiltroEstado(null)}
+                className="text-orange-400 hover:text-orange-300 text-xs mt-1 flex items-center gap-1 transition"
+              >
+                <FaTimes size={8} />
+                Quitar filtro
+              </button>
+            )}
           </div>
           <button
             onClick={abrirNueva}
@@ -420,7 +442,7 @@ export default function AdminPage() {
           </div>
         ) : (
           <div className="grid gap-4">
-            {propiedades.map((prop) => (
+            {propiedades.filter((p) => !filtroEstado || p.estado === filtroEstado).map((prop) => (
               <div
                 key={prop.id}
                 className="bg-[#102A4C] rounded-2xl border border-white/10 p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between"

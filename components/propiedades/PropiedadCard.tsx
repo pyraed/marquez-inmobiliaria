@@ -23,6 +23,7 @@ export default function PropiedadCard({ propiedad, prioridad = false }: Props) {
     precio_display,
     ubicacion,
     imagenes,
+    estado,
     ambientes,
     dormitorios,
     banos,
@@ -33,6 +34,8 @@ export default function PropiedadCard({ propiedad, prioridad = false }: Props) {
     operacion === "Venta"
       ? "bg-orange-500 text-white"
       : "bg-blue-500 text-white";
+
+  const noDisponible = estado === "vendida" || estado === "alquilada";
 
   return (
     <Link
@@ -56,8 +59,17 @@ export default function PropiedadCard({ propiedad, prioridad = false }: Props) {
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-        <BotonFavorito propiedadId={propiedad.id} className="absolute top-3 right-3 z-10" />
-        <div className="absolute top-3 left-3 flex gap-2">
+        {noDisponible && (
+          <div className="absolute inset-0 bg-black/40 z-10 flex items-center justify-center">
+            <span className={`text-sm font-bold uppercase tracking-wider px-4 py-2 rounded-lg ${
+              estado === "vendida" ? "bg-red-600 text-white" : "bg-blue-600 text-white"
+            }`}>
+              {estado === "vendida" ? "Vendida" : "Alquilada"}
+            </span>
+          </div>
+        )}
+        <BotonFavorito propiedadId={propiedad.id} className="absolute top-3 right-3 z-20" />
+        <div className="absolute top-3 left-3 flex gap-2 z-20">
           <span className={`text-xs px-2.5 py-1 rounded-full font-semibold ${colorOperacion}`}>
             {operacion}
           </span>
