@@ -245,59 +245,59 @@ export default async function Home() {
       {/* ════════ SOCIAL PROOF — VENDIDAS ════════ */}
       {cantidadVendidas > 0 && (
         <section className="px-6 py-16 bg-[#0B1F3A]">
-          <div className="max-w-6xl mx-auto">
+          <div className="max-w-4xl mx-auto">
             <ScrollReveal>
-              <div className="text-center mb-10">
-                <span className="text-orange-400 text-xs font-semibold tracking-widest uppercase mb-3 block">
-                  Resultados que hablan
-                </span>
-                <h2 className="text-3xl font-bold mb-2">
-                  {cantidadVendidas}+ propiedad{cantidadVendidas !== 1 ? "es" : ""} operada{cantidadVendidas !== 1 ? "s" : ""}
-                </h2>
-                <p className="text-white/50 max-w-lg mx-auto">
-                  Propiedades que ya encontraron nuevo dueño o inquilino gracias a nuestro trabajo
-                </p>
-              </div>
-            </ScrollReveal>
+              <div className="bg-[#102A4C] rounded-2xl border border-white/10 p-8 md:p-10">
+                <div className="text-center mb-8">
+                  <span className="text-orange-400 text-xs font-semibold tracking-widest uppercase mb-2 block">
+                    Resultados que hablan
+                  </span>
+                  <h2 className="text-3xl md:text-4xl font-bold">
+                    {cantidadVendidas}+ propiedad{cantidadVendidas !== 1 ? "es" : ""} operada{cantidadVendidas !== 1 ? "s" : ""}
+                  </h2>
+                  <p className="text-white/50 text-sm mt-2">
+                    Ya encontraron nuevo dueño o inquilino gracias a nuestro trabajo
+                  </p>
+                </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
-              {vendidas.map((prop, i) => (
-                <ScrollReveal key={prop.id} className={`reveal-delay-${i + 1}`}>
-                  <div className="relative bg-[#102A4C] rounded-2xl overflow-hidden border border-white/10">
-                    <div className="relative w-full h-48 overflow-hidden">
-                      {prop.imagenes?.[0] ? (
-                        <Image
-                          src={prop.imagenes[0]}
-                          alt={prop.titulo}
-                          fill
-                          sizes="(max-width: 768px) 100vw, 33vw"
-                          className="object-cover grayscale-[30%] opacity-80"
-                        />
-                      ) : (
-                        <div className="w-full h-full bg-white/5 flex items-center justify-center text-white/20 text-3xl">⌂</div>
-                      )}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                      <div className="absolute top-3 left-3">
-                        <span className={`text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-wide ${
-                          prop.estado === "alquilada"
-                            ? "bg-blue-500 text-white"
-                            : "bg-red-500 text-white"
-                        }`}>
-                          {prop.estado === "alquilada" ? "Alquilada" : "Vendida"}
-                        </span>
+                <div className={`grid gap-4 ${vendidas.length === 1 ? "max-w-sm mx-auto" : vendidas.length === 2 ? "grid-cols-2 max-w-2xl mx-auto" : "grid-cols-2 md:grid-cols-3"}`}>
+                  {vendidas.map((prop) => (
+                    <div key={prop.id} className="relative rounded-xl overflow-hidden group">
+                      <div className="relative w-full h-40 overflow-hidden">
+                        {prop.imagenes?.[0] ? (
+                          <Image
+                            src={prop.imagenes[0]}
+                            alt={prop.titulo}
+                            fill
+                            sizes="(max-width: 768px) 50vw, 33vw"
+                            className="object-cover grayscale opacity-70 group-hover:opacity-90 group-hover:grayscale-[50%] transition-all duration-300"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-white/5 flex items-center justify-center text-white/20 text-3xl">⌂</div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                        <div className="absolute top-2.5 left-2.5">
+                          <span className={`text-[10px] px-2.5 py-1 rounded-full font-bold uppercase tracking-wide ${
+                            prop.estado === "alquilada"
+                              ? "bg-blue-500 text-white"
+                              : "bg-red-500 text-white"
+                          }`}>
+                            {prop.estado === "alquilada" ? "Alquilada" : "Vendida"}
+                          </span>
+                        </div>
+                        <div className="absolute bottom-2.5 left-2.5 right-2.5">
+                          <h3 className="font-semibold text-xs line-clamp-1 text-white drop-shadow">{prop.titulo}</h3>
+                          <p className="text-white/60 text-[10px] mt-0.5 flex items-center gap-1">
+                            <FaMapMarkerAlt size={8} />
+                            {prop.localidad}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                    <div className="p-4">
-                      <h3 className="font-semibold text-sm line-clamp-1">{prop.titulo}</h3>
-                      <p className="text-white/40 text-xs mt-1 flex items-center gap-1">
-                        <FaMapMarkerAlt size={9} />
-                        {prop.localidad}
-                      </p>
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
+                  ))}
+                </div>
+              </div>
+            </ScrollReveal>
           </div>
         </section>
       )}
