@@ -18,9 +18,11 @@ export default function PropiedadContactForm({ titulo, ubicacion, precioDisplay,
     `Me interesa la propiedad "${titulo}" en ${ubicacion}${precioDisplay ? ` (${precioDisplay})` : ""}. Por favor contácteme.`
   );
   const [enviado, setEnviado] = useState(false);
+  const [intentoEnviar, setIntentoEnviar] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setIntentoEnviar(true);
     if (!nombre.trim() || !telefono.trim()) return;
     const texto = encodeURIComponent(
       `Hola ${NOMBRE_AGENTE}, mi nombre es ${nombre.trim()}. Mi teléfono es ${telefono.trim()}. ${mensaje.trim()}\n\n${url}`
@@ -44,8 +46,13 @@ export default function PropiedadContactForm({ titulo, ubicacion, precioDisplay,
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             required
-            className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none focus:border-orange-500 transition placeholder:text-white/30 text-sm"
+            className={`w-full px-4 py-3 rounded-lg bg-white/10 border outline-none focus:border-orange-500 transition placeholder:text-white/30 text-sm ${
+              intentoEnviar && !nombre.trim() ? "border-red-500" : "border-white/20"
+            }`}
           />
+          {intentoEnviar && !nombre.trim() && (
+            <p className="text-red-400 text-xs mt-1">Completá tu nombre</p>
+          )}
         </div>
         <div>
           <label htmlFor="telefono-prop" className="block text-sm text-white/60 mb-1.5">
@@ -58,8 +65,13 @@ export default function PropiedadContactForm({ titulo, ubicacion, precioDisplay,
             value={telefono}
             onChange={(e) => setTelefono(e.target.value)}
             required
-            className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none focus:border-orange-500 transition placeholder:text-white/30 text-sm"
+            className={`w-full px-4 py-3 rounded-lg bg-white/10 border outline-none focus:border-orange-500 transition placeholder:text-white/30 text-sm ${
+              intentoEnviar && !telefono.trim() ? "border-red-500" : "border-white/20"
+            }`}
           />
+          {intentoEnviar && !telefono.trim() && (
+            <p className="text-red-400 text-xs mt-1">Completá tu teléfono</p>
+          )}
         </div>
       </div>
       <div>
@@ -76,7 +88,7 @@ export default function PropiedadContactForm({ titulo, ubicacion, precioDisplay,
       </div>
       <button
         type="submit"
-        className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 ${
+        className={`flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all duration-200 cursor-pointer ${
           enviado
             ? "bg-green-500 text-white"
             : "bg-orange-500 hover:bg-orange-600 text-white"

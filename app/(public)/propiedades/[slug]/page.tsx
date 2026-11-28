@@ -6,12 +6,13 @@ import PropiedadCard from "../../../../components/propiedades/PropiedadCard";
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { Propiedad, PropiedadCard as PropiedadCardType } from "../../../../types/propiedad";
+import Image from "next/image";
 import {
   FaPhone, FaMapMarkerAlt, FaRulerCombined,
   FaDoorOpen, FaBath, FaCar, FaBed, FaArrowLeft, FaHandshake,
 } from "react-icons/fa";
 import {
-  PHONE_HREF, PHONE_NUMBER,
+  PHONE_HREF, PHONE_NUMBER, WHATSAPP_NUMBER,
   NOMBRE_AGENTE, SITE_URL, HORARIO,
 } from "../../../../lib/config";
 import { notFound } from "next/navigation";
@@ -164,6 +165,8 @@ export default async function PropiedadDetallePage({ params }: Props) {
     }),
   };
 
+  const noDisponible = propiedad.estado === "vendida" || propiedad.estado === "alquilada";
+
   const colorOperacion =
     propiedad.operacion === "Venta"
       ? "bg-orange-500 text-white"
@@ -192,7 +195,29 @@ export default async function PropiedadDetallePage({ params }: Props) {
             {/* COLUMNA IZQUIERDA */}
             <div className="min-w-0">
 
-              <Galeria imagenes={propiedad.imagenes} titulo={propiedad.titulo} videoUrl={propiedad.video_url} />
+              {noDisponible ? (
+                <div className="relative w-full h-[320px] sm:h-[420px] rounded-2xl overflow-hidden bg-[#081629]">
+                  {propiedad.imagenes?.[0] && (
+                    <Image
+                      src={propiedad.imagenes[0]}
+                      alt={propiedad.titulo}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 800px"
+                      priority
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                    <span className={`text-lg sm:text-xl font-bold uppercase tracking-widest px-6 py-3 rounded-xl ${
+                      propiedad.estado === "vendida" ? "bg-red-600 text-white" : "bg-blue-600 text-white"
+                    }`}>
+                      {propiedad.estado === "vendida" ? "Vendida" : "Alquilada"}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <Galeria imagenes={propiedad.imagenes} titulo={propiedad.titulo} videoUrl={propiedad.video_url} />
+              )}
 
               <div className="mt-8">
                 <div className="flex flex-wrap gap-2 items-center mb-4">
@@ -205,6 +230,16 @@ export default async function PropiedadDetallePage({ params }: Props) {
                   {propiedad.estado === "reservada" && (
                     <span className="bg-yellow-500/20 text-yellow-400 border border-yellow-500/30 text-xs px-3 py-1 rounded-full">
                       Reservada
+                    </span>
+                  )}
+                  {propiedad.estado === "vendida" && (
+                    <span className="bg-red-500/20 text-red-400 border border-red-500/30 text-xs px-3 py-1 rounded-full font-semibold">
+                      Vendida
+                    </span>
+                  )}
+                  {propiedad.estado === "alquilada" && (
+                    <span className="bg-blue-500/20 text-blue-400 border border-blue-500/30 text-xs px-3 py-1 rounded-full font-semibold">
+                      Alquilada
                     </span>
                   )}
                   <span className="text-white/50 text-sm flex items-center gap-1.5">
@@ -240,12 +275,16 @@ export default async function PropiedadDetallePage({ params }: Props) {
 
                 {/* CONTACTO MOBILE */}
                 <div className="lg:hidden mt-6">
-                  <PanelContacto
-                    titulo={propiedad.titulo}
-                    ubicacion={propiedad.ubicacion}
-                    precioDisplay={propiedad.precio_display}
-                    slug={slug}
-                  />
+                  {noDisponible ? (
+                    <PanelNoDisponible estado={propiedad.estado} />
+                  ) : (
+                    <PanelContacto
+                      titulo={propiedad.titulo}
+                      ubicacion={propiedad.ubicacion}
+                      precioDisplay={propiedad.precio_display}
+                      slug={slug}
+                    />
+                  )}
                 </div>
               </div>
 
@@ -276,12 +315,16 @@ export default async function PropiedadDetallePage({ params }: Props) {
             {/* COLUMNA DERECHA — sticky en desktop */}
             <div className="hidden lg:block">
               <div className="sticky top-28">
-                <PanelContacto
-                  titulo={propiedad.titulo}
-                  ubicacion={propiedad.ubicacion}
-                  precioDisplay={propiedad.precio_display}
-                  slug={slug}
-                />
+                {noDisponible ? (
+                  <PanelNoDisponible estado={propiedad.estado} />
+                ) : (
+                  <PanelContacto
+                    titulo={propiedad.titulo}
+                    ubicacion={propiedad.ubicacion}
+                    precioDisplay={propiedad.precio_display}
+                    slug={slug}
+                  />
+                )}
               </div>
             </div>
 
@@ -289,6 +332,32 @@ export default async function PropiedadDetallePage({ params }: Props) {
         </div>
       </main>
     </>
+  );
+}
+
+function PanelNoDisponible({ estado }: { estado: string }) {
+  return (
+    <div className="bg-[#102A4C] rounded-2xl p-6 border border-white/10 text-center">
+      <div className={`inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider px-4 py-2 rounded-lg mb-4 ${
+        estado === "vendida" ? "bg-red-600 text-white" : "bg-blue-600 text-white"
+      }`}>
+        {estado === "vendida" ? "Vendida" : "Alquilada"}
+      </div>
+      <p className="text-white/70 text-sm mb-4">
+        Esta propiedad ya fue {estado === "vendida" ? "vendida" : "alquilada"}.
+      </p>
+      <p className="text-white/50 text-xs mb-5">
+        Consultanos por propiedades similares disponibles.
+      </p>
+      <a
+        href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola ${NOMBRE_AGENTE}, vi que esta propiedad ya fue ${estado}. ¿Tienen algo similar disponible?`)}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 px-6 py-3 rounded-xl font-semibold transition text-sm cursor-pointer w-full"
+      >
+        Consultar por similares
+      </a>
+    </div>
   );
 }
 

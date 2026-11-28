@@ -14,16 +14,25 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
   const [index, setIndex] = useState(0);
   const [fullscreen, setFullscreen] = useState(false);
   const [mostrarVideo, setMostrarVideo] = useState(false);
+  const [fade, setFade] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
 
+  const cambiarFoto = useCallback((nuevoIndex: number) => {
+    setFade(true);
+    setTimeout(() => {
+      setIndex(nuevoIndex);
+      setFade(false);
+    }, 150);
+  }, []);
+
   const prev = useCallback(() => {
-    setIndex((i) => (i === 0 ? imagenes.length - 1 : i - 1));
-  }, [imagenes.length]);
+    cambiarFoto(index === 0 ? imagenes.length - 1 : index - 1);
+  }, [imagenes.length, index, cambiarFoto]);
 
   const next = useCallback(() => {
-    setIndex((i) => (i === imagenes.length - 1 ? 0 : i + 1));
-  }, [imagenes.length]);
+    cambiarFoto(index === imagenes.length - 1 ? 0 : index + 1);
+  }, [imagenes.length, index, cambiarFoto]);
 
   const handleTouchStart = useCallback((e: React.TouchEvent) => {
     touchStartX.current = e.touches[0].clientX;
@@ -87,14 +96,14 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
                 src={imagenes[index]}
                 alt=""
                 fill
-                className="object-cover blur-xl scale-125 opacity-25 pointer-events-none"
+                className={`object-cover blur-xl scale-125 pointer-events-none transition-opacity duration-200 ${fade ? "opacity-0" : "opacity-25"}`}
                 aria-hidden="true"
               />
               <Image
                 src={imagenes[index]}
                 alt={`${titulo} — foto ${index + 1} de ${imagenes.length}`}
                 fill
-                className="object-contain cursor-pointer z-10"
+                className={`object-contain cursor-pointer z-10 transition-opacity duration-200 ${fade ? "opacity-0" : "opacity-100"}`}
                 onClick={() => setFullscreen(true)}
                 sizes="(max-width: 768px) 100vw, 800px"
                 priority
@@ -158,7 +167,7 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
             {imagenes.slice(0, 6).map((img, i) => (
               <button
                 key={i}
-                onClick={() => setIndex(i)}
+                onClick={() => cambiarFoto(i)}
                 className={`relative h-16 sm:h-20 rounded-lg overflow-hidden transition-all duration-200 ${
                   index === i
                     ? "ring-2 ring-orange-500 opacity-100"
@@ -199,7 +208,7 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
             src={imagenes[index]}
             alt={`${titulo} — foto ${index + 1}`}
             fill
-            className="object-contain"
+            className={`object-contain transition-opacity duration-200 ${fade ? "opacity-0" : "opacity-100"}`}
             sizes="100vw"
           />
 
