@@ -83,20 +83,6 @@ export default async function Home() {
             <HeroBuscador />
           </ScrollReveal>
 
-          <ScrollReveal className="reveal-delay-3">
-            <p className="text-white/40 text-sm mt-6">
-              O contactanos directo por{" "}
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-orange-400 hover:text-orange-300 font-semibold transition inline-flex items-center gap-1"
-              >
-                <FaWhatsapp size={14} />
-                WhatsApp
-              </a>
-            </p>
-          </ScrollReveal>
         </div>
 
         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce z-10">
