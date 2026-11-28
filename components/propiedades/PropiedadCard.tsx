@@ -120,7 +120,9 @@ export default function PropiedadCard({ propiedad, prioridad = false }: Props) {
         </div>
 
         <div className="mt-auto pt-4">
-          <p className="text-orange-400 font-bold text-xl">{precio_display}</p>
+          {!noDisponible && (
+            <p className="text-orange-400 font-bold text-xl">{precio_display}</p>
+          )}
           <div className="mt-3 bg-orange-500 group-hover:bg-orange-600 px-4 py-2.5 rounded-lg text-sm font-semibold transition-colors duration-200 text-center text-white">
             Ver propiedad →
           </div>

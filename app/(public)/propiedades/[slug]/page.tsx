@@ -249,7 +249,9 @@ export default async function PropiedadDetallePage({ params }: Props) {
                 </div>
 
                 <h1 className="text-2xl md:text-3xl font-bold leading-tight">{propiedad.titulo}</h1>
-                <p className="text-orange-400 text-3xl font-bold mt-4">{propiedad.precio_display}</p>
+                {!noDisponible && (
+                  <p className="text-orange-400 text-3xl font-bold mt-4">{propiedad.precio_display}</p>
+                )}
 
                 {caracteristicas.length > 0 && (
                   <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
