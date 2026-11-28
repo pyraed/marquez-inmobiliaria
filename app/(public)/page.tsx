@@ -5,6 +5,7 @@ import { createPublicClient } from "../../lib/supabase-public";
 import ContactForm from "../../components/ContactForm";
 import ScrollReveal from "../../components/ScrollReveal";
 import PropiedadCard from "../../components/propiedades/PropiedadCard";
+import HeroBuscador from "../../components/HeroBuscador";
 import {
   WHATSAPP_URL, PHONE_HREF, PHONE_NUMBER,
   UBICACION_DISPLAY, HORARIO, NOMBRE_AGENTE, NOMBRE_INMOBILIARIA,
@@ -79,37 +80,22 @@ export default async function Home() {
           </ScrollReveal>
 
           <ScrollReveal className="reveal-delay-2">
-            <div className="flex flex-wrap justify-center gap-2 mb-10">
-              {["Compra y Venta", "Casas", "Campos", "Terrenos"].map((item) => (
-                <span
-                  key={item}
-                  className="bg-white/10 border border-white/20 backdrop-blur px-4 py-1.5 rounded-full text-sm font-semibold tracking-wide text-white/90 uppercase"
-                >
-                  {item}
-                </span>
-              ))}
-            </div>
+            <HeroBuscador />
           </ScrollReveal>
 
           <ScrollReveal className="reveal-delay-3">
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <p className="text-white/40 text-sm mt-6">
+              O contactanos directo por{" "}
               <a
                 href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 px-8 py-3.5 rounded-full text-base font-semibold transition-all duration-300 hover:shadow-xl hover:shadow-orange-500/30 hover:-translate-y-0.5"
+                className="text-orange-400 hover:text-orange-300 font-semibold transition inline-flex items-center gap-1"
               >
-                <FaWhatsapp size={18} />
-                Contactar por WhatsApp
+                <FaWhatsapp size={14} />
+                WhatsApp
               </a>
-              <Link
-                href="/propiedades"
-                className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 px-8 py-3.5 rounded-full text-base font-semibold transition-all duration-300 hover:-translate-y-0.5 backdrop-blur-sm"
-              >
-                Ver propiedades
-                <FaArrowRight size={13} />
-              </Link>
-            </div>
+            </p>
           </ScrollReveal>
         </div>
 
