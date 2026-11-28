@@ -83,24 +83,34 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
             />
           ) : (
             <>
+              {/* Fondo blur decorativo */}
               <Image
-                key={`bg-${index}`}
                 src={imagenes[index]}
                 alt=""
                 fill
-                className="object-cover blur-xl scale-125 opacity-25 pointer-events-none galeria-fade"
+                className="object-cover blur-xl scale-125 opacity-25 pointer-events-none"
                 aria-hidden="true"
               />
-              <Image
-                key={`img-${index}`}
-                src={imagenes[index]}
-                alt={`${titulo} — foto ${index + 1} de ${imagenes.length}`}
-                fill
-                className="object-contain cursor-pointer z-10 galeria-fade"
-                onClick={() => setFullscreen(true)}
-                sizes="(max-width: 768px) 100vw, 800px"
-                priority
-              />
+
+              {/* Slider horizontal */}
+              <div
+                className="absolute inset-0 z-10 flex transition-transform duration-300 ease-out"
+                style={{ width: `${imagenes.length * 100}%`, transform: `translateX(-${index * (100 / imagenes.length)}%)` }}
+              >
+                {imagenes.map((img, i) => (
+                  <div key={i} className="relative h-full shrink-0" style={{ width: `${100 / imagenes.length}%` }}>
+                    <Image
+                      src={img}
+                      alt={i === index ? `${titulo} — foto ${i + 1} de ${imagenes.length}` : ""}
+                      fill
+                      className="object-contain cursor-pointer"
+                      onClick={() => setFullscreen(true)}
+                      sizes="(max-width: 768px) 100vw, 800px"
+                      priority={i === 0}
+                    />
+                  </div>
+                ))}
+              </div>
             </>
           )}
 
@@ -197,14 +207,23 @@ export default function Galeria({ imagenes, titulo = "Propiedad", videoUrl }: Pr
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
-          <Image
-            key={`fs-${index}`}
-            src={imagenes[index]}
-            alt={`${titulo} — foto ${index + 1}`}
-            fill
-            className="object-contain galeria-fade"
-            sizes="100vw"
-          />
+          {/* Slider fullscreen */}
+          <div
+            className="absolute inset-0 flex transition-transform duration-300 ease-out"
+            style={{ width: `${imagenes.length * 100}%`, transform: `translateX(-${index * (100 / imagenes.length)}%)` }}
+          >
+            {imagenes.map((img, i) => (
+              <div key={i} className="relative h-full shrink-0" style={{ width: `${100 / imagenes.length}%` }}>
+                <Image
+                  src={img}
+                  alt={i === index ? `${titulo} — foto ${i + 1}` : ""}
+                  fill
+                  className="object-contain"
+                  sizes="100vw"
+                />
+              </div>
+            ))}
+          </div>
 
           <button
             onClick={() => setFullscreen(false)}

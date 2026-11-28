@@ -109,14 +109,3 @@ body {
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* =============================================
-   GALERÍA — FADE IN
-   ============================================= */
-@keyframes galeriaFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-.galeria-fade {
-  animation: galeriaFadeIn 250ms ease;
-}
