@@ -27,14 +27,6 @@ export default async function Home() {
     .order("created_at", { ascending: false })
     .limit(3);
 
-  const { data: allProps } = await supabase
-    .from("propiedades")
-    .select("localidad, tipo")
-    .in("estado", ["publicada", "reservada"]);
-
-  const localidades = [...new Set((allProps || []).map((p) => p.localidad).filter(Boolean))].sort();
-  const tipos = [...new Set((allProps || []).map((p) => p.tipo).filter(Boolean))].sort();
-
   let propiedades: PropiedadCardType[] = [];
   if (destacadasData && destacadasData.length > 0) {
     propiedades = destacadasData as unknown as PropiedadCardType[];
@@ -88,7 +80,7 @@ export default async function Home() {
           </ScrollReveal>
 
           <ScrollReveal className="reveal-delay-2">
-            <HeroBuscador localidades={localidades} tipos={tipos} />
+            <HeroBuscador />
           </ScrollReveal>
 
           <ScrollReveal className="reveal-delay-3">
