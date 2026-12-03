@@ -24,8 +24,8 @@ export const HORARIO = "Lun a Sáb de 9 a 18hs";
 export const INSTAGRAM_URL = "https://www.instagram.com/marquez_negociosinmobiliarios/";
 export const FACEBOOK_URL = "";
 
-// Dominio — actualizar cuando esté definido
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://marquez-inmobiliaria.vercel.app";
+// Dominio
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://marqueztucasahoy.com.ar";
 
 // SEO
 export const SEO_TITLE_DEFAULT = `${NOMBRE_INMOBILIARIA} | Propiedades en ${LOCALIDAD_PRINCIPAL}`;
