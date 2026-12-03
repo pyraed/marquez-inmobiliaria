@@ -251,35 +251,34 @@ export default function AdminPage() {
         .eq("id", editando.id);
 
       if (error) {
-        mostrarMensaje("Error al guardar los cambios.", "error");
+        console.error("Error update:", error);
+        mostrarMensaje(`Error al guardar: ${error.message}`, "error");
       } else {
         mostrarMensaje("Propiedad actualizada correctamente.", "ok");
         cerrarModal();
         cargarPropiedades();
       }
     } else {
-      // CREACIÓN — insertar primero para obtener el id, luego generar el slug
+      // CREACIÓN — generar slug temporal, insertar, luego actualizar con id real
+      const slugTemporal = buildSlug(datos.titulo, datos.localidad, Date.now());
       const { data: nueva, error: errorInsert } = await supabase
         .from("propiedades")
-        .insert(datos)
+        .insert({ ...datos, slug: slugTemporal })
         .select("id")
         .single();
 
       if (errorInsert || !nueva) {
-        mostrarMensaje("Error al crear la propiedad.", "error");
+        console.error("Error insert:", errorInsert);
+        mostrarMensaje(`Error al crear la propiedad: ${errorInsert?.message || "desconocido"}`, "error");
       } else {
-        // Generar slug con el id real recién asignado
-        const slug = buildSlug(datos.titulo, datos.localidad, nueva.id);
-        const { error: errorSlug } = await supabase
+        // Actualizar slug con el id real
+        const slugFinal = buildSlug(datos.titulo, datos.localidad, nueva.id);
+        await supabase
           .from("propiedades")
-          .update({ slug })
+          .update({ slug: slugFinal })
           .eq("id", nueva.id);
 
-        if (errorSlug) {
-          mostrarMensaje("Propiedad creada, pero hubo un error generando el slug.", "error");
-        } else {
-          mostrarMensaje("Propiedad creada correctamente.", "ok");
-        }
+        mostrarMensaje("Propiedad creada correctamente.", "ok");
         cerrarModal();
         cargarPropiedades();
       }
