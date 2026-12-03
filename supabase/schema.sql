@@ -46,6 +46,7 @@ CREATE TABLE propiedades (
                       'publicada', 'pausada', 'reservada',
                       'vendida', 'alquilada'
                     )),
+  video_url       text,
   latitud         numeric(10,7),
   longitud        numeric(10,7),
   seo_titulo      text,
