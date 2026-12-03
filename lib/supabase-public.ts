@@ -7,7 +7,7 @@ import { createClient } from "@supabase/supabase-js";
  * Permite que revalidate / ISR funcione correctamente.
  *
  * RLS sigue activo: la anon_key solo puede leer filas
- * con estado IN ('publicada', 'reservada'), según las policies definidas.
+ * con estado IN ('publicada', 'reservada', 'vendida', 'alquilada').
  *
  * NO usar en admin ni en ningún contexto que requiera autenticación.
  * Para esos casos usar lib/supabase-server.ts (con cookies).

@@ -9,9 +9,11 @@ export default function ContactForm() {
   const [telefono, setTelefono] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [enviado, setEnviado] = useState(false);
+  const [intentoEnviar, setIntentoEnviar] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setIntentoEnviar(true);
     if (!nombre.trim() || !telefono.trim()) return;
     const texto = encodeURIComponent(
       `Hola ${NOMBRE_AGENTE}, mi nombre es ${nombre.trim()}. Mi teléfono es ${telefono.trim()}.${
@@ -37,8 +39,13 @@ export default function ContactForm() {
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             required
-            className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none focus:border-orange-500 transition placeholder:text-white/30 text-sm"
+            className={`w-full px-4 py-3 rounded-lg bg-white/10 border outline-none focus:border-orange-500 transition placeholder:text-white/30 text-sm ${
+              intentoEnviar && !nombre.trim() ? "border-red-500" : "border-white/20"
+            }`}
           />
+          {intentoEnviar && !nombre.trim() && (
+            <p className="text-red-400 text-xs mt-1">Completá tu nombre</p>
+          )}
         </div>
         <div>
           <label htmlFor="telefono-contacto" className="block text-sm text-white/60 mb-1.5">
@@ -51,8 +58,13 @@ export default function ContactForm() {
             value={telefono}
             onChange={(e) => setTelefono(e.target.value)}
             required
-            className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 outline-none focus:border-orange-500 transition placeholder:text-white/30 text-sm"
+            className={`w-full px-4 py-3 rounded-lg bg-white/10 border outline-none focus:border-orange-500 transition placeholder:text-white/30 text-sm ${
+              intentoEnviar && !telefono.trim() ? "border-red-500" : "border-white/20"
+            }`}
           />
+          {intentoEnviar && !telefono.trim() && (
+            <p className="text-red-400 text-xs mt-1">Completá tu teléfono</p>
+          )}
         </div>
       </div>
       <div>

@@ -90,7 +90,10 @@ export default async function PropiedadesPage({ searchParams }: Props) {
   }
 
   if (params.q) {
-    query = query.or(`titulo.ilike.%${params.q}%,ubicacion.ilike.%${params.q}%,localidad.ilike.%${params.q}%`);
+    const q = params.q.replace(/[%_.*,()\\]/g, "");
+    if (q) {
+      query = query.or(`titulo.ilike.%${q}%,ubicacion.ilike.%${q}%,localidad.ilike.%${q}%`);
+    }
   }
   if (params.orden === "precio_asc") {
     query = query.order("precio_valor", { ascending: true, nullsFirst: false });

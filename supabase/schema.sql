@@ -90,12 +90,12 @@ CREATE INDEX idx_propiedades_listado
 -- ============================================================
 ALTER TABLE propiedades ENABLE ROW LEVEL SECURITY;
 
--- SELECT: autenticados ven todo; público solo ve publicada y reservada
+-- SELECT: autenticados ven todo; público ve publicada, reservada, vendida y alquilada
 CREATE POLICY "select_policy" ON propiedades
   FOR SELECT
   USING (
     auth.role() = 'authenticated'
-    OR estado IN ('publicada', 'reservada')
+    OR estado IN ('publicada', 'reservada', 'vendida', 'alquilada')
   );
 
 -- INSERT, UPDATE, DELETE: solo usuarios autenticados (admin)

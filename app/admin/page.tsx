@@ -53,6 +53,7 @@ export default function AdminPage() {
 
   const [propiedades, setPropiedades] = useState<Propiedad[]>([]);
   const [loading, setLoading] = useState(true);
+  const [autenticado, setAutenticado] = useState(false);
   const [modalAbierto, setModalAbierto] = useState(false);
   const [editando, setEditando] = useState<Propiedad | null>(null);
   const [form, setForm] = useState<PropiedadForm>(FORM_VACIO);
@@ -76,8 +77,15 @@ export default function AdminPage() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void cargarPropiedades();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!session) {
+        router.replace("/admin/login");
+      } else {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setAutenticado(true);
+        void cargarPropiedades();
+      }
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -169,7 +177,9 @@ export default function AdminPage() {
         .from("propiedades")
         .upload(nombre, archivo, { cacheControl: "3600", upsert: false });
 
-      if (!error) {
+      if (error) {
+        mostrarMensaje(`Error al subir "${archivo.name}": ${error.message}`, "error");
+      } else {
         const { data: urlData } = supabase.storage
           .from("propiedades")
           .getPublicUrl(nombre);
@@ -271,14 +281,18 @@ export default function AdminPage() {
         console.error("Error insert:", errorInsert);
         mostrarMensaje(`Error al crear la propiedad: ${errorInsert?.message || "desconocido"}`, "error");
       } else {
-        // Actualizar slug con el id real
         const slugFinal = buildSlug(datos.titulo, datos.localidad, nueva.id);
-        await supabase
+        const { error: errorSlug } = await supabase
           .from("propiedades")
           .update({ slug: slugFinal })
           .eq("id", nueva.id);
 
-        mostrarMensaje("Propiedad creada correctamente.", "ok");
+        if (errorSlug) {
+          console.error("Error al actualizar slug:", errorSlug);
+          mostrarMensaje("Propiedad creada, pero hubo un error al generar la URL. Editala para corregirlo.", "error");
+        } else {
+          mostrarMensaje("Propiedad creada correctamente.", "ok");
+        }
         cerrarModal();
         cargarPropiedades();
       }
@@ -291,7 +305,7 @@ export default function AdminPage() {
     setEliminandoId(id);
     const { error } = await supabase.from("propiedades").delete().eq("id", id);
     if (error) {
-      mostrarMensaje("Error al eliminar la propiedad.", "error");
+      mostrarMensaje(`Error al eliminar: ${error.message}`, "error");
     } else {
       mostrarMensaje("Propiedad eliminada.", "ok");
       cargarPropiedades();
@@ -327,6 +341,14 @@ export default function AdminPage() {
     };
     return mapa[estado] ?? "";
   };
+
+  if (!autenticado) {
+    return (
+      <div className="min-h-screen bg-[#0B1F3A] flex items-center justify-center">
+        <div className="text-white/50 text-sm">Verificando sesión...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0B1F3A] text-white">
