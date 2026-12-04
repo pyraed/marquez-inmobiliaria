@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { createPublicClient } from "../../../lib/supabase-public";
 import PropiedadCard from "../../../components/propiedades/PropiedadCard";
 import FiltrosPropiedades from "../../../components/propiedades/FiltrosPropiedades";
+import PaginacionInferior from "../../../components/propiedades/PaginacionInferior";
 import type { Metadata } from "next";
 import type { PropiedadCard as PropiedadCardType } from "../../../types/propiedad";
 import { NOMBRE_INMOBILIARIA, WHATSAPP_NUMBER } from "../../../lib/config";
@@ -177,11 +178,9 @@ export default async function PropiedadesPage({ searchParams }: Props) {
 
         {/* PAGINACIÓN INFERIOR */}
         {totalPaginas > 1 && (
-          <div className="flex justify-center mt-10">
-            <p className="text-white/40 text-sm">
-              Página {pagina} de {totalPaginas}
-            </p>
-          </div>
+          <Suspense>
+            <PaginacionInferior pagina={pagina} totalPaginas={totalPaginas} />
+          </Suspense>
         )}
       </div>
     </main>
