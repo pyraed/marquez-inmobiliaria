@@ -290,7 +290,7 @@ export default function FiltrosPropiedades({ localidades, total, pagina, totalPa
             <button
               onClick={() => irAPagina(pagina - 1)}
               disabled={pagina <= 1}
-              className="px-2.5 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition disabled:opacity-30 disabled:cursor-not-allowed"
+              className="px-2.5 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             >
               ←
             </button>
@@ -308,7 +308,7 @@ export default function FiltrosPropiedades({ localidades, total, pagina, totalPa
                   <button
                     key={p}
                     onClick={() => irAPagina(p as number)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs transition ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer ${
                       pagina === p ? "bg-orange-500 text-white" : "bg-white/10 hover:bg-white/20"
                     }`}
                   >
@@ -319,7 +319,7 @@ export default function FiltrosPropiedades({ localidades, total, pagina, totalPa
             <button
               onClick={() => irAPagina(pagina + 1)}
               disabled={pagina >= totalPaginas}
-              className="px-2.5 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition disabled:opacity-30 disabled:cursor-not-allowed"
+              className="px-2.5 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
             >
               →
             </button>

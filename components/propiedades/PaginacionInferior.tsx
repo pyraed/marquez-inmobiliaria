@@ -39,7 +39,7 @@ export default function PaginacionInferior({ pagina, totalPaginas }: Props) {
       <button
         onClick={() => irAPagina(pagina - 1)}
         disabled={pagina <= 1}
-        className="px-4 py-2 rounded-xl text-sm bg-white/10 hover:bg-white/20 transition disabled:opacity-30 disabled:cursor-not-allowed"
+        className="px-4 py-2 rounded-xl text-sm bg-white/10 hover:bg-white/20 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
       >
         ← Anterior
       </button>
@@ -51,7 +51,7 @@ export default function PaginacionInferior({ pagina, totalPaginas }: Props) {
           <button
             key={p}
             onClick={() => irAPagina(p as number)}
-            className={`px-3 py-2 rounded-xl text-sm transition ${
+            className={`px-3 py-2 rounded-xl text-sm transition cursor-pointer ${
               pagina === p ? "bg-orange-500 text-white" : "bg-white/10 hover:bg-white/20"
             }`}
           >
@@ -63,7 +63,7 @@ export default function PaginacionInferior({ pagina, totalPaginas }: Props) {
       <button
         onClick={() => irAPagina(pagina + 1)}
         disabled={pagina >= totalPaginas}
-        className="px-4 py-2 rounded-xl text-sm bg-white/10 hover:bg-white/20 transition disabled:opacity-30 disabled:cursor-not-allowed"
+        className="px-4 py-2 rounded-xl text-sm bg-white/10 hover:bg-white/20 transition cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
       >
         Siguiente →
       </button>
